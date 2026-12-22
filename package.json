@@ -1,6 +1,6 @@
 {
   "devDependencies": {
     "@qiita/qiita-cli": "^1.13.0",
-    "markdownlint-cli2": "^0.16.0"
+    "markdownlint-cli2": "^0.25.0"
   }
 }
