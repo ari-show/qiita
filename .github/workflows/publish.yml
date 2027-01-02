@@ -72,7 +72,7 @@ jobs:
       # Qiitaへ公開する処理（PRがマージされた後に行われる）
       - name: Publish article to Qiita
         if: github.event_name == 'pull_request' && github.event.pull_request.merged == true
-        uses: increments/qiita-cli/actions/publish@0e8bb5e2e16b11940761db77e52a9b9f041f5976 # v1.13.0
+        uses: increments/qiita-cli/actions/publish@db5d41428b6b69c65d869c5e695e05c0abc39aed # v1.14.0
         with:
           qiita-token: ${{ secrets.QIITA_TOKEN }}
           root: "."
