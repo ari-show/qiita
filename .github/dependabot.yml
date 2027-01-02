@@ -2,9 +2,17 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    assignees:
+      - ari-show
+    reviewers:
+      - ari-show
     schedule:
       interval: weekly
   - package-ecosystem: github-actions
     directory: /
+    assignees:
+      - ari-show
+    reviewers:
+      - ari-show
     schedule:
       interval: weekly

@@ -1,0 +1,41 @@
+name: Label dependency updates
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  label:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch dependency names
+        id: metadata
+        uses: dependabot/fetch-metadata@21025c705c08248db411dc16f3619e6b5f9ea21a # v2.5.0
+
+      - name: Add dependency labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          DEPENDENCY_NAMES: ${{ steps.metadata.outputs.dependency-names }}
+        run: |
+          set -euo pipefail
+          IFS=',' read -ra names <<< "$DEPENDENCY_NAMES"
+          for name in "${names[@]}"; do
+            name="$(printf '%s' "$name" | xargs)"
+            [ -n "$name" ] || continue
+            encoded_name="$(printf '%s' "$name" | jq -sRr @uri)"
+            if ! gh api "repos/$REPOSITORY/labels/$encoded_name" >/dev/null 2>&1; then
+              gh label create "$name" --repo "$REPOSITORY" --color 0366d6 || \
+                gh api "repos/$REPOSITORY/labels/$encoded_name" >/dev/null
+            fi
+            gh api --method POST "repos/$REPOSITORY/issues/$PR_NUMBER/labels" \
+              -f "labels[]=$name" >/dev/null
+          done
